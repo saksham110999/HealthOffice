@@ -1,6 +1,6 @@
 -- Privacy-rules test: can one household see or change another's data?
 -- Run in Supabase SQL Editor. It creates two fake users, tries to break in, then undoes everything.
--- Pass = "Success. No rows returned". Fail = a red error naming the broken check.
+-- Pass = no error (the editor just shows Bob's set_config row). Fail = a red error naming the broken check.
 
 begin;
 
