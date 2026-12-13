@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CloudUpload, FileCheck2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { DOC_TYPES } from "../../ui";
 
 // Uploads straight from the browser to Supabase Storage (no size limit from our server),
 // then records the document in the database. Privacy rules check both steps.
 export function Upload({ householdId, profileId }: { householdId: string; profileId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [fileName, setFileName] = useState("");
   const router = useRouter();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -32,36 +35,49 @@ export function Upload({ householdId, profileId }: { householdId: string; profil
       file_name: file.name,
       file_path: path,
     });
+    setBusy(false);
     if (error) {
       await supabase.storage.from("documents").remove([path]); // don't leave an orphan file behind
-      setError(error.message);
-    } else {
-      formEl.reset();
-      router.refresh();
+      return setError(error.message);
     }
-    setBusy(false);
+    formEl.reset();
+    setFileName("");
+    formEl.closest("dialog")?.close();
+    router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit} className="card flex flex-col gap-3 text-sm">
-      <h2 className="font-medium">Upload a document</h2>
-      <input name="file" type="file" required accept="application/pdf,image/*" className="input" />
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1">Type
-          <select name="doc_type" className="input" defaultValue="lab_report">
-            <option value="lab_report">Lab report</option>
-            <option value="prescription">Prescription</option>
-            <option value="discharge_summary">Discharge summary</option>
-            <option value="insurance">Insurance</option>
-            <option value="other">Other</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">Date on document
-          <input name="doc_date" type="date" className="input" />
-        </label>
-      </div>
-      <button disabled={busy} className="btn">{busy ? "Uploading…" : "Upload"}</button>
-      {error && <p role="alert" className="text-red-600">{error}</p>}
+    <form onSubmit={onSubmit} className="flex flex-col gap-6">
+      <label className={`flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed px-6 py-8 text-center transition
+        has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-accent/15
+        ${fileName ? "border-accent bg-accent/5" : "border-ink/15 hover:border-accent/50"}`}>
+        <input name="file" type="file" required accept="application/pdf,image/*" className="sr-only"
+          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
+        <span className="flex size-12 items-center justify-center rounded-full bg-accent/10 text-accent">
+          {fileName ? <FileCheck2 size={24} /> : <CloudUpload size={24} />}
+        </span>
+        <span className="max-w-full truncate font-semibold">{fileName || "Choose a file or take a photo"}</span>
+        <span className="text-caption text-ink/60">{fileName ? "Tap to change" : "PDF or image, up to 20 MB"}</span>
+      </label>
+
+      <fieldset className="label">
+        <legend className="mb-2">What is it?</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {Object.entries(DOC_TYPES).map(([value, { label, icon: Icon }]) => (
+            <label key={value} className="chip justify-start gap-2">
+              <input type="radio" name="doc_type" value={value} required defaultChecked={value === "lab_report"} className="sr-only" />
+              <Icon size={18} />{label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="label">Date on the document
+        <input name="doc_date" type="date" className="input font-normal text-ink" />
+      </label>
+
+      {error && <p role="alert" className="text-caption text-red-600 dark:text-red-400">{error}</p>}
+      <button disabled={busy} className="btn">{busy ? "Uploading…" : "Save document"}</button>
     </form>
   );
 }

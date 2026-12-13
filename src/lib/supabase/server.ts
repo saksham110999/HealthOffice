@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 // Supabase client for server code. It reads the signed-in user's session from cookies,
 // so every query runs as that user and the database privacy rules apply.
 export async function createClient() {
+  await io(); // the client reads the clock (Date.now) for session expiry: tell Next.js this is per-request work
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
