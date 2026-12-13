@@ -24,3 +24,10 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Shared form styles, used across pages. */
+@layer components {
+  .input { @apply rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-base dark:border-zinc-700; }
+  .btn { @apply rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-50; }
+  .card { @apply rounded-xl border border-zinc-200 p-4 dark:border-zinc-800; }
+}
