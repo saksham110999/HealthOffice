@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FileText, HeartPulse, Lock, MailCheck, Users } from "lucide-react";
+import { FileText, HeartPulse, Lock, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const POINTS = [
@@ -11,57 +11,32 @@ const POINTS = [
   { icon: Lock, text: "Private to your household only" },
 ];
 
-// Passwordless sign-in: enter email, click the link Supabase emails you.
-// Open the link in the same browser you requested it from: that browser holds the other half of the key.
+// Sign in with Google: Google confirms who you are, then sends you back to /auth/callback with a one-time code.
 function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
-    useSearchParams().get("error") ? "That link didn't work. It may have expired, or been opened in a different browser. Request a new one." : "",
+    useSearchParams().get("error") ? "Sign-in didn't finish. Please try again." : "",
   );
 
-  async function sendLink(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function signIn() {
     setBusy(true);
-    const { error } = await createClient().auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
-    setBusy(false);
-    if (error) setError(error.message);
-    else { setError(""); setSent(true); }
-  }
-
-  if (sent) {
-    return (
-      <div className="rise card flex flex-col items-center gap-4 p-8 text-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-accent/10 text-accent">
-          <MailCheck size={28} />
-        </span>
-        <div className="flex flex-col gap-2">
-          <h2 className="text-title font-semibold">Check your inbox</h2>
-          <p className="text-ink/60">
-            We sent a sign-in link to <span className="font-semibold text-ink/80">{email}</span>.
-            Open it in this browser.
-          </p>
-        </div>
-        <button onClick={() => setSent(false)} className="btn-secondary w-full">Use a different email</button>
-      </div>
-    );
+    // On success the browser is already leaving for Google; only failures land here.
+    if (error) { setError(error.message); setBusy(false); }
   }
 
   return (
-    <form onSubmit={sendLink} className="flex flex-col gap-4">
-      <label className="label">
-        Email
-        <input type="email" required autoComplete="email" placeholder="you@example.com" value={email}
-          onChange={(e) => setEmail(e.target.value)} className="input font-normal text-ink" />
-      </label>
+    <div className="flex flex-col gap-4">
       {error && <p role="alert" className="text-caption text-red-600 dark:text-red-400">{error}</p>}
-      <button disabled={busy} className="btn">{busy ? "Sending…" : "Email me a sign-in link"}</button>
+      <button onClick={signIn} disabled={busy} className="btn gap-3">
+        <span className="flex size-6 items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#4285F4]">G</span>
+        {busy ? "Opening Google…" : "Continue with Google"}
+      </button>
       <p className="text-center text-caption text-ink/60">No password needed.</p>
-    </form>
+    </div>
   );
 }
 
