@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, FileStack, ShieldAlert, ShieldCheck, Trash2, Upload as UploadIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { age } from "@/lib/age";
+import { WORKOUT, bmi, capitalise, feetInches } from "@/lib/health";
 import { deleteDocument, deleteProfile } from "../../actions";
 import { ConfirmButton } from "../../confirm-button";
 import { Sheet } from "../../sheet";
@@ -32,6 +33,21 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
     { label: "Blood group", value: p.blood_group ?? "—" },
     { label: "Sex", value: p.sex ? p.sex[0].toUpperCase() + p.sex.slice(1) : "—" },
   ];
+
+  // Only rows that have a value: an empty profile stays short.
+  const details = [
+    ["Relationship", p.relationship && capitalise(p.relationship)],
+    ["Contact", p.phone],
+    ["Height", p.height_cm && feetInches(p.height_cm)],
+    ["Weight", p.weight_kg && `${p.weight_kg} kg`],
+    ["BMI", bmi(p.height_cm, p.weight_kg)],
+    ["Waist", p.waist_cm && `${Math.round(p.waist_cm / 2.54)} in`],
+    ["Smoking", p.smoking && capitalise(p.smoking)],
+    ["Drinking", p.drinking && capitalise(p.drinking)],
+    ["Workout", p.workout && WORKOUT[p.workout]],
+  ].filter(([, v]) => v);
+  const lists = [["Conditions", p.conditions], ["Family history", p.family_history]]
+    .filter(([, v]) => v?.length) as [string, string[]][];
 
   return (
     <>
@@ -67,6 +83,25 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
           <ShieldCheck size={20} className="shrink-0" />
           No allergies recorded
         </div>
+      )}
+
+      {(details.length > 0 || lists.length > 0) && (
+        <section className="card flex flex-col px-6 py-2">
+          {details.map(([label, value]) => (
+            <div key={label} className="flex min-h-12 items-center justify-between gap-4 border-b border-ink/5 py-2 last:border-0">
+              <span className="text-ink/60">{label}</span>
+              <span className="text-right font-semibold tabular-nums">{value}</span>
+            </div>
+          ))}
+          {lists.map(([label, items]) => (
+            <div key={label} className="flex flex-col gap-2 border-b border-ink/5 py-4 last:border-0">
+              <span className="text-ink/60">{label}</span>
+              <div className="flex flex-wrap gap-2">
+                {items.map((c) => <span key={c} className="rounded-full bg-accent/10 px-3 py-1 text-caption font-semibold text-accent">{c}</span>)}
+              </div>
+            </div>
+          ))}
+        </section>
       )}
 
       <section className="flex flex-col gap-3">

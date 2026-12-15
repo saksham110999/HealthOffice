@@ -3,11 +3,8 @@ import Link from "next/link";
 import { ChevronRight, LogOut, UserPlus, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { age } from "@/lib/age";
-import { addProfile, signOut } from "./actions";
-import { Sheet } from "./sheet";
+import { signOut } from "./actions";
 import { Avatar } from "./ui";
-
-const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 async function Family() {
   const supabase = await createClient();
@@ -99,40 +96,11 @@ export default function Home() {
 
       <p className="text-center text-caption text-ink/60">HealthOffice organises records. It isn&apos;t medical advice.</p>
 
-      <Sheet title="Add family member" trigger={<><UserPlus size={20} /> Add family member</>}>
-        <form action={addProfile} className="flex flex-col gap-6">
-          <label className="label">Full name
-            <input name="full_name" required autoComplete="off" className="input font-normal text-ink" />
-          </label>
-          <label className="label">Date of birth
-            <input name="date_of_birth" type="date" className="input font-normal text-ink" />
-          </label>
-          <fieldset className="label">
-            <legend className="mb-2">Sex</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {["female", "male", "other"].map((s) => (
-                <label key={s} className="chip capitalize">
-                  <input type="radio" name="sex" value={s} className="sr-only" />{s}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="label">
-            <legend className="mb-2">Blood group</legend>
-            <div className="grid grid-cols-4 gap-2">
-              {BLOOD_GROUPS.map((b) => (
-                <label key={b} className="chip">
-                  <input type="radio" name="blood_group" value={b} className="sr-only" />{b}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <label className="label">Allergies
-            <input name="allergies" placeholder="e.g. penicillin, peanuts" className="input font-normal text-ink" />
-          </label>
-          <button className="btn">Save family member</button>
-        </form>
-      </Sheet>
+      <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-bg via-bg to-transparent px-6 pb-6 pt-8">
+        <div className="mx-auto max-w-md">
+          <Link href="/profiles/new" className="btn"><UserPlus size={20} /> Add family member</Link>
+        </div>
+      </div>
     </main>
   );
 }
