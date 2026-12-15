@@ -22,12 +22,11 @@ const list = (form: FormData, name: string) => {
   return [...byKey.values()];
 };
 
-export async function addProfile(form: FormData) {
-  const supabase = await createClient();
+// The profile form's fields as database columns. Shared by add and edit; an emptied field saves as blank.
+function profileFields(form: FormData) {
   const heightIn = Number(form.get("height_ft") || 0) * 12 + Number(form.get("height_in") || 0);
   const waistIn = numOrNull(form.get("waist_in"));
-  const { data, error } = await supabase.from("profiles").insert({
-    household_id: await getHouseholdId(),
+  return {
     full_name: String(form.get("full_name")).trim(),
     date_of_birth: orNull(form.get("date_of_birth")),
     sex: orNull(form.get("sex")),
@@ -43,10 +42,28 @@ export async function addProfile(form: FormData) {
     workout: orNull(form.get("workout")),
     conditions: list(form, "conditions"),
     family_history: list(form, "family_history"),
-  }).select("id").single();
+  };
+}
+
+export async function addProfile(form: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles")
+    .insert({ household_id: await getHouseholdId(), ...profileFields(form) })
+    .select("id").single();
   if (error) throw new Error(error.message);
   revalidatePath("/");
   redirect(`/profiles/${data.id}`);
+}
+
+export async function updateProfile(form: FormData) {
+  const supabase = await createClient();
+  const id = String(form.get("id"));
+  // Privacy rules already stop edits to other households' profiles; this one just updates.
+  const { error } = await supabase.from("profiles").update(profileFields(form)).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath(`/profiles/${id}`);
+  redirect(`/profiles/${id}`);
 }
 
 export async function deleteProfile(form: FormData) {

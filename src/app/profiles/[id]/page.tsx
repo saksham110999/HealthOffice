@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileStack, ShieldAlert, ShieldCheck, Trash2, Upload as UploadIcon } from "lucide-react";
+import { ChevronLeft, FileStack, Pencil, ShieldAlert, ShieldCheck, Trash2, Upload as UploadIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { age } from "@/lib/age";
 import { WORKOUT, bmi, capitalise, feetInches } from "@/lib/health";
@@ -57,6 +57,9 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
           <h1 className="text-display font-semibold">{p.full_name}</h1>
           {p.date_of_birth && <p className="text-caption text-ink/60">Born {formatDate(p.date_of_birth)}</p>}
         </div>
+        <Link href={`/profiles/${p.id}/edit`} className="btn-secondary h-10 px-4 text-caption">
+          <Pencil size={16} /> Edit details
+        </Link>
       </section>
 
       {/* Values big, labels small. */}

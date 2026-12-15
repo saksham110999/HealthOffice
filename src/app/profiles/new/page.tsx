@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { ProfileForm } from "./profile-form";
+import { ProfileForm } from "../profile-form";
 
 export default function NewProfile() {
   return (

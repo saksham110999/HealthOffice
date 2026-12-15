@@ -16,10 +16,23 @@ export const capitalise = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 // Stored in cm/kg; shown in feet and inches, as most Indian families measure height.
 export const CM_PER_IN = 2.54;
-export function feetInches(cm: number) {
+export function toFeetInches(cm: number) {
   const inches = Math.round(cm / CM_PER_IN);
-  return `${Math.floor(inches / 12)}′ ${inches % 12}″`;
+  return [Math.floor(inches / 12), inches % 12];
 }
+export function feetInches(cm: number) {
+  const [ft, inches] = toFeetInches(cm);
+  return `${ft}′ ${inches}″`;
+}
+
+// A saved profile, as the form needs it.
+export type Profile = {
+  id: string; full_name: string; date_of_birth: string | null; sex: string | null; blood_group: string | null;
+  allergies: string | null; phone: string | null; relationship: string | null;
+  height_cm: number | null; weight_kg: number | null; waist_cm: number | null;
+  smoking: string | null; drinking: string | null; workout: string | null;
+  conditions: string[]; family_history: string[];
+};
 
 export function bmi(heightCm: number | null, weightKg: number | null) {
   if (!heightCm || !weightKg) return null;
